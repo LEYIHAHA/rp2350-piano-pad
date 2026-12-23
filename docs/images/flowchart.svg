@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="1090" viewBox="0 0 760 1090" font-family="SimSun,'Songti SC','Noto Serif CJK SC',serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#000"/>
+    </marker>
+    <style>
+      .box  { fill:#fff; stroke:#000; stroke-width:1.2; }
+      .dia  { fill:#fff; stroke:#000; stroke-width:1.2; }
+      .ln   { stroke:#000; stroke-width:1.1; fill:none; }
+      .tx   { fill:#000; font-size:14px; }
+      .sm   { fill:#000; font-size:13px; }
+    </style>
+  </defs>
+
+  <rect width="760" height="1090" fill="#fff"/>
+
+  <!-- start -->
+  <rect x="260" y="24" width="240" height="38" rx="19" ry="19" class="box"/>
+  <text x="380" y="49" text-anchor="middle" class="tx">上电复位</text>
+  <line x1="380" y1="62" x2="380" y2="96" class="ln" marker-end="url(#a)"/>
+
+  <!-- init -->
+  <rect x="160" y="98" width="440" height="106" class="box"/>
+  <text x="380" y="122" text-anchor="middle" class="tx">系统初始化：时钟、USB 串口、状态灯、模式开关</text>
+  <text x="380" y="144" text-anchor="middle" class="tx">琴键扫描、LED 音量条、7 段数码管、ADC 按键</text>
+  <text x="380" y="166" text-anchor="middle" class="tx">预生成 128 个音高波表，占用 DMA 通道</text>
+  <text x="380" y="188" text-anchor="middle" class="tx">从 Flash 载入录音（校验 magic / 版本 / CRC32）</text>
+  <line x1="380" y1="204" x2="380" y2="238" class="ln" marker-end="url(#a)"/>
+
+  <rect x="160" y="240" width="440" height="42" class="box"/>
+  <text x="380" y="267" text-anchor="middle" class="tx">启动 Core 1 音频引擎</text>
+  <line x1="380" y1="282" x2="380" y2="316" class="ln" marker-end="url(#a)"/>
+
+  <!-- connector A -->
+  <circle cx="380" cy="332" r="15" class="box"/>
+  <text x="380" y="338" text-anchor="middle" class="tx">A</text>
+  <line x1="380" y1="347" x2="380" y2="380" class="ln" marker-end="url(#a)"/>
+
+  <!-- loop body -->
+  <rect x="160" y="382" width="440" height="58" class="box"/>
+  <text x="380" y="405" text-anchor="middle" class="tx">读取毫秒时刻 now</text>
+  <text x="380" y="426" text-anchor="middle" class="tx">调用 1 ms 节拍任务：琴键扫描与消抖</text>
+  <line x1="380" y1="440" x2="380" y2="472" class="ln" marker-end="url(#a)"/>
+
+  <rect x="160" y="474" width="440" height="58" class="box"/>
+  <text x="380" y="497" text-anchor="middle" class="tx">处理八度键 / 琴键发声 / 录音记录</text>
+  <text x="380" y="518" text-anchor="middle" class="tx">推进录音回放，处理模式开关去抖</text>
+  <line x1="380" y1="532" x2="380" y2="564" class="ln" marker-end="url(#a)"/>
+
+  <!-- decision: 5ms ADC -->
+  <polygon points="380,566 570,600 380,634 190,600" class="dia"/>
+  <text x="380" y="605" text-anchor="middle" class="tx">距上次 ADC 采样已满 5 ms？</text>
+  <line x1="380" y1="634" x2="380" y2="666" class="ln" marker-end="url(#a)"/>
+  <text x="392" y="654" class="sm">是</text>
+  <rect x="160" y="668" width="440" height="46" class="box"/>
+  <text x="380" y="696" text-anchor="middle" class="tx">采样 ADC 按键（KEY1~KEY4），按比例判定并触发</text>
+  <line x1="380" y1="714" x2="380" y2="760" class="ln"/>
+
+  <!-- merge for "否" of ADC -->
+  <polyline points="190,600 86,600 86,760 380,760" class="ln"/>
+  <line x1="380" y1="760" x2="380" y2="778" class="ln" marker-end="url(#a)"/>
+  <text x="104" y="618" class="sm">否</text>
+
+  <!-- refresh display / usb -->
+  <rect x="160" y="780" width="440" height="58" class="box"/>
+  <text x="380" y="803" text-anchor="middle" class="tx">刷新数码管、推进 LED 音量条槽位</text>
+  <text x="380" y="824" text-anchor="middle" class="tx">解析 USB 指令（ON / OFF / ALLOFF / VOL / HELLO）</text>
+  <line x1="380" y1="838" x2="380" y2="870" class="ln" marker-end="url(#a)"/>
+
+  <!-- decision: USB connected -->
+  <polygon points="380,872 560,904 380,936 200,904" class="dia"/>
+  <text x="380" y="909" text-anchor="middle" class="tx">USB 连接状态变化？</text>
+  <line x1="380" y1="936" x2="380" y2="968" class="ln" marker-end="url(#a)"/>
+  <text x="392" y="956" class="sm">是</text>
+  <rect x="160" y="970" width="440" height="44" class="box"/>
+  <text x="380" y="997" text-anchor="middle" class="tx">发送 HELLO 状态；之后上报琴键 / 回放 / 状态事件</text>
+
+  <!-- loop back to A -->
+  <polyline points="200,904 40,904 40,332 362,332" class="ln" marker-end="url(#a)"/>
+  <text x="54" y="922" class="sm">否</text>
+  <polyline points="380,1014 380,1036 40,1036" class="ln"/>
+</svg>

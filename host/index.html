@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PianoPad Studio · RP2350B 电子琴上位机</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">🎹</div>
+      <div>
+        <h1>PianoPad Studio</h1>
+        <p>STEP-RP2350B 电子琴 · 上位机软件</p>
+      </div>
+    </div>
+    <div class="status-area">
+      <span class="chip" id="chipMode" title="SW16 输出模式开关">模式 <b>--</b></span>
+      <span class="chip" id="chipOct" title="当前基准八度">八度 <b>--</b></span>
+      <span class="chip" id="chipState" title="核心板录音状态">录音 <b>--</b></span>
+      <span class="chip" id="chipRec" title="已保存的录音事件数">记录 <b>0</b></span>
+      <button class="btn primary" id="btnConnect">连接核心板</button>
+    </div>
+  </header>
+
+  <main class="main-grid">
+    <!-- ============ 下落音符舞台 ============ -->
+    <section class="card stage-card">
+      <div class="stage-head">
+        <div class="song-meta">
+          <div class="song-title" id="songTitle">--</div>
+          <div class="song-sub" id="songSub">--</div>
+        </div>
+        <div class="transport">
+          <button class="btn play" id="btnPlay">▶ 播放</button>
+          <button class="btn" id="btnStop">■ 停止</button>
+          <label class="toggle"><input type="checkbox" id="chkHost" checked><span>上位机发声</span></label>
+          <label class="toggle"><input type="checkbox" id="chkDevice" checked><span>硬件同步演奏</span></label>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="stage"></canvas>
+        <div class="idle-hint" id="idleHint">点击「播放」开始下落演示，或按下核心板上的物理琴键</div>
+      </div>
+      <div class="progress-row">
+        <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+        <span class="time-label" id="timeLabel">0:00 / 0:00</span>
+      </div>
+    </section>
+
+    <!-- ============ 侧栏 ============ -->
+    <aside class="side-col">
+      <section class="card volume-card">
+        <h3>音量控制 <small>同步核心板 LED 灯组</small></h3>
+        <div class="vol-big"><span id="volNum">75</span><em>%</em></div>
+        <input type="range" id="volSlider" min="0" max="100" step="1" value="75">
+        <div class="led-bar" id="ledBar" aria-label="LED 音量条"></div>
+        <p class="hint">拖动滑块：控制上位机播放音量，同时把 8 级音量等级发送到核心板，GPIO24~27 上的 8 颗 LED 灯组会实时同步显示。</p>
+      </section>
+
+      <section class="card">
+        <h3>曲库 <small>点击选择要演示的曲子</small></h3>
+        <div class="song-list" id="songList"></div>
+        <div class="btn-row">
+          <button class="btn" id="btnImportMidi">📥 导入 MIDI</button>
+          <button class="btn" id="btnNewSong">✏️ 新建自定义</button>
+          <input type="file" id="fileMidi" accept=".mid,.midi,audio/midi" hidden>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>板载操作说明</h3>
+        <ul class="tips">
+          <li><b>13 个琴键</b>：多键同时按下 = 和弦（扬声器模式）</li>
+          <li><b>上 / 下键</b>：切换八度 C1 ~ C7，数码管显示当前 C 音</li>
+          <li><b>SW16 拨动开关</b>：VCC 侧 = 扬声器（谐波音色），GND 侧 = 蜂鸣器（单音方波）</li>
+          <li><b>核心板 KEY1</b>：开始 / 停止录音（自动存入 Flash）</li>
+          <li><b>KEY2</b>：回放 / 停止录音；<b>KEY3</b>：清空录音</li>
+          <li><b>KEY4</b>：循环调节音量（上位机滑块与 LED 灯组同步跟随）</li>
+        </ul>
+        <div class="last-key" id="lastKey">等待按下琴键…</div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- ============ 自定义歌曲编辑器 ============ -->
+  <section class="card editor-card" id="editorCard">
+    <div class="editor-head">
+      <div>
+        <h2>自定义歌曲编辑器</h2>
+        <p class="hint">左键点击网格添加 / 删除音符；同一列可叠加多个音（和弦）。时间从上往下走。</p>
+      </div>
+      <div class="editor-tools">
+        <label>曲名 <input type="text" id="edName" value="我的曲子" maxlength="20"></label>
+        <label>BPM <input type="number" id="edBpm" value="100" min="40" max="220"></label>
+        <label>每格
+          <select id="edStep">
+            <option value="0.5" selected>1/8 拍</option>
+            <option value="0.25">1/16 拍</option>
+            <option value="1">1/4 拍</option>
+          </select>
+        </label>
+        <label>行数
+          <select id="edRows">
+            <option>16</option><option>24</option><option selected>32</option><option>48</option><option>64</option>
+          </select>
+        </label>
+        <button class="btn" id="btnEdClear">清空</button>
+        <button class="btn" id="btnEdTest">▶ 试听</button>
+        <button class="btn primary" id="btnEdSave">💾 保存到曲库</button>
+      </div>
+    </div>
+    <div class="editor-scroll" id="editorScroll">
+      <canvas id="editor"></canvas>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>USB CDC 115200 · 协议：HELLO / VOL / ON / OFF / ALLOFF</span>
+    <span id="connHint">未连接</span>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

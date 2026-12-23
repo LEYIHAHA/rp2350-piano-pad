@@ -1,0 +1,22 @@
+# build output
+firmware/build/
+*.o
+*.d
+*.elf
+*.bin
+*.hex
+*.map
+*.dis
+*.uf2
+!prebuilt/*.uf2
+
+# editor / OS
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/c_cpp_properties.json
+!.vscode/extensions.json
+!.vscode/cmake-kits.json
+.DS_Store
+Thumbs.db
+__pycache__/

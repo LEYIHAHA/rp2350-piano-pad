@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="710" viewBox="0 0 1120 710" font-family="SimSun,'Songti SC','Noto Serif CJK SC',serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#000"/>
+    </marker>
+    <style>
+      .box { fill:#fff; stroke:#000; stroke-width:1.3; }
+      .ln  { stroke:#000; stroke-width:1.15; fill:none; }
+      .tx  { fill:#000; font-size:13px; }
+      .th  { fill:#000; font-size:14px; }
+      .sm  { fill:#000; font-size:11.5px; }
+    </style>
+  </defs>
+
+  <rect width="1120" height="710" fill="#fff"/>
+
+  <!-- PC host -->
+  <rect x="340" y="28" width="440" height="96" class="box"/>
+  <text x="560" y="51" text-anchor="middle" class="th">上位机（PC 浏览器，Chrome / Edge）</text>
+  <text x="560" y="73" text-anchor="middle" class="tx">曲库与网格编辑器 · 音符下落舞台 · WebAudio 合成</text>
+  <text x="560" y="93" text-anchor="middle" class="tx">Web Serial 串口协议（115200，ASCII 行）</text>
+  <text x="560" y="113" text-anchor="middle" class="tx">MIDI 导入 · 自定义歌曲（localStorage）</text>
+
+  <!-- USB link -->
+  <line x1="560" y1="124" x2="560" y2="180" class="ln" marker-end="url(#a)" marker-start="url(#a)"/>
+  <text x="572" y="146" class="tx">USB CDC（虚拟串口）</text>
+  <text x="572" y="164" class="sm">下发：ON / OFF / ALLOFF / VOL / HELLO / PING</text>
+  <text x="572" y="179" class="sm">上报：K / OCT / MODE / ST / P / VOL / BTN / MSG</text>
+
+  <!-- Core board -->
+  <rect x="60" y="186" width="1000" height="248" class="box"/>
+  <text x="78" y="209" class="th">STEP-RP2350B 核心板（RP2350B，48 GPIO，2 MB Flash，双核 Cortex-M33）</text>
+
+  <rect x="90" y="224" width="420" height="112" class="box"/>
+  <text x="300" y="246" text-anchor="middle" class="th">Core 0：控制与交互</text>
+  <text x="106" y="268" class="tx">1 ms 节拍：13 键扫描、八度、模式开关去抖</text>
+  <text x="106" y="287" class="tx">ADC 按键（KEY1~KEY4，上电校准 + 比例判定）</text>
+  <text x="106" y="306" class="tx">LED 音量条槽位推进 / 7 段数码管扫描</text>
+  <text x="106" y="325" class="tx">录音状态机 · Flash 存储 · USB CDC 协议解析</text>
+
+  <rect x="600" y="224" width="420" height="112" class="box"/>
+  <text x="810" y="246" text-anchor="middle" class="th">Core 1：音频引擎</text>
+  <text x="616" y="268" class="tx">16 复音加减合成（512 点波表，最高 15 次谐波）</text>
+  <text x="616" y="287" class="tx">钢琴式包络：4 ms 起音 + 按音高指数衰减 + 释放</text>
+  <text x="616" y="306" class="tx">62.5 kHz 采样，误差反馈抖动 PWM（250 kHz 载波）</text>
+  <text x="616" y="325" class="tx">DMA 环形缓冲（PWM slice 2）；蜂鸣器单音方波</text>
+
+  <line x1="510" y1="328" x2="598" y2="328" class="ln" marker-end="url(#a)"/>
+  <text x="555" y="258" text-anchor="middle" class="sm">SPSC</text>
+  <text x="555" y="274" text-anchor="middle" class="sm">音符</text>
+  <text x="555" y="290" text-anchor="middle" class="sm">事件</text>
+  <text x="555" y="306" text-anchor="middle" class="sm">队列</text>
+
+  <rect x="90" y="352" width="420" height="66" class="box"/>
+  <text x="106" y="374" class="tx">板载外设：LED 音量条（GPIO24~27，查理复用）</text>
+  <text x="106" y="393" class="tx">7 段数码管（GPIO0~2，2×74HC595 级联）</text>
+  <text x="106" y="412" class="tx">ADC 按键（GPIO47 / ADC7）· 状态灯（GPIO3）</text>
+
+  <rect x="600" y="352" width="420" height="66" class="box"/>
+  <text x="616" y="374" class="tx">输出级：GPIO20（PWM → DMA → RC 滤波）</text>
+  <text x="616" y="393" class="tx">GPIO21（蜂鸣器 PWM，CH-B，50% 方波）</text>
+  <text x="616" y="412" class="tx">Flash 写入时与 Core 0 握手暂停 / 恢复输出</text>
+
+  <!-- Expansion board -->
+  <rect x="60" y="472" width="1000" height="210" class="box"/>
+  <text x="78" y="495" class="th">电子琴拓展版（与核心板 40-pin 排针一一对插）</text>
+
+  <rect x="90" y="510" width="440" height="64" class="box"/>
+  <text x="106" y="532" class="tx">13 个琴键：SW1~SW13 → GPIO4~GPIO16（低有效，4.7k 上拉）</text>
+  <text x="106" y="552" class="tx">八度键：SW14 → GPIO17（降八度）</text>
+  <text x="106" y="568" class="tx">SW15 → GPIO18（升八度）</text>
+
+  <rect x="560" y="510" width="470" height="64" class="box"/>
+  <text x="576" y="532" class="tx">SW16 输出模式开关 → GPIO29</text>
+  <text x="576" y="552" class="tx">VCC 侧 = 扬声器（谐波音色）</text>
+  <text x="576" y="568" class="tx">GND 侧 = 蜂鸣器（单音方波），运行中可切换</text>
+
+  <rect x="90" y="590" width="440" height="76" class="box"/>
+  <text x="106" y="612" class="tx">扬声器通路：GPIO20 → RC 滤波 → 电位器 RV1</text>
+  <text x="106" y="632" class="tx">→ 8002B 功放（BTL 单声道）→ 喇叭</text>
+  <text x="106" y="652" class="tx">RV1 调模拟音量（分压），MCU 读不到其位置</text>
+
+  <rect x="560" y="590" width="470" height="76" class="box"/>
+  <text x="576" y="612" class="tx">蜂鸣器通路：GPIO21 → 4.7k 限流 → S8050 → 蜂鸣器</text>
+  <text x="576" y="632" class="tx">50% 占空比方波，频率跟随当前最高发声音</text>
+  <text x="576" y="652" class="tx">无和弦、无衰减（由器件形态决定）</text>
+
+  <!-- board-to-board links -->
+  <line x1="300" y1="418" x2="300" y2="508" class="ln" marker-end="url(#a)"/>
+  <line x1="300" y1="508" x2="300" y2="420" class="ln" marker-end="url(#a)"/>
+  <text x="314" y="450" class="tx">GPIO4~18 琴键 / 八度扫描</text>
+  <text x="314" y="466" class="sm">每 1 ms 采样，10~15 ms 消抖</text>
+
+  <line x1="810" y1="418" x2="810" y2="508" class="ln" marker-end="url(#a)"/>
+  <text x="824" y="450" class="tx">GPIO20 / GPIO21 音频 PWM</text>
+  <text x="824" y="466" class="sm">250 kHz 载波 / 方波频率</text>
+</svg>
